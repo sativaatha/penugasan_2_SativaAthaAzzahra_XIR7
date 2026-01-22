@@ -19,9 +19,11 @@ class _RegisterUserViewState extends State<RegisterUserView> {
 
   List roleChoice = ["admin", "kasir"];
   String? role;
+  
+  // State untuk Loading Spinner
   bool isLoading = false;
   
-  // 1. Tambahkan variabel untuk kontrol hide/show password
+  // State untuk Show/Hide Password
   bool obscurePassword = true; 
 
   @override
@@ -61,7 +63,7 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                     ),
                     const SizedBox(height: 20),
 
-                    /// NAME
+                    /// INPUT NAMA
                     TextFormField(
                       controller: name,
                       decoration: _inputDecoration(
@@ -73,7 +75,7 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                     ),
                     const SizedBox(height: 15),
 
-                    /// EMAIL
+                    /// INPUT EMAIL
                     TextFormField(
                       controller: email,
                       decoration: _inputDecoration(
@@ -85,7 +87,7 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                     ),
                     const SizedBox(height: 15),
 
-                    /// ROLE
+                    /// INPUT ROLE
                     DropdownButtonFormField(
                       value: role,
                       decoration: _inputDecoration(
@@ -108,14 +110,13 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                     ),
                     const SizedBox(height: 15),
 
-                    /// PASSWORD (Update di sini)
+                    /// INPUT PASSWORD (WITH SHOW/HIDE)
                     TextFormField(
                       controller: password,
-                      obscureText: obscurePassword, // Gunakan variabel obscurePassword
+                      obscureText: obscurePassword,
                       decoration: _inputDecoration(
                         label: "Password",
                         icon: Icons.lock,
-                        // 2. Tambahkan suffixIcon dengan IconButton
                         suffixIcon: IconButton(
                           icon: Icon(
                             obscurePassword ? Icons.visibility_off : Icons.visibility,
@@ -133,7 +134,7 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                     ),
                     const SizedBox(height: 25),
 
-                    /// BUTTON REGISTER
+                    /// BUTTON REGISTER DENGAN LOADING SPINNER
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.pink,
@@ -167,10 +168,17 @@ class _RegisterUserViewState extends State<RegisterUserView> {
                               }
 
                               if (result.status == true) {
-                                AlertMessage().showAlert(context, "Register Berhasil!", true);
+                                // Tampilkan Alert Berhasil
+                                AlertMessage().showAlert(context, "Register Berhasil! Silahkan Login", true);
+
+                                // Navigasi ke LOGIN (Bukan langsung Dashboard)
                                 Future.delayed(const Duration(milliseconds: 1500), () {
                                   if (mounted) {
-                                    Navigator.pushReplacementNamed(context, '/dashboard');
+                                    Navigator.pushNamedAndRemoveUntil(
+                                      context, 
+                                      '/login', 
+                                      (route) => false,
+                                    );
                                   }
                                 });
                               } else {
@@ -206,16 +214,16 @@ class _RegisterUserViewState extends State<RegisterUserView> {
     );
   }
 
-  /// UPDATE: Tambahkan parameter suffixIcon pada _inputDecoration
+  /// HELPER INPUT DECORATION
   InputDecoration _inputDecoration({
     required String label,
     required IconData icon,
-    Widget? suffixIcon, // Tambahkan parameter optional ini
+    Widget? suffixIcon,
   }) {
     return InputDecoration(
       labelText: label,
       prefixIcon: Icon(icon, color: Colors.pink),
-      suffixIcon: suffixIcon, // Masukkan ke sini
+      suffixIcon: suffixIcon,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
       ),
